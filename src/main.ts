@@ -357,7 +357,7 @@ function renderTable() {
               <th scope="row">${escapeHtml(z.name)}${z.retreat ? ' <span class="tag tag-quiet">Quiet space</span>' : ''}${z.note ? `<span class="note">${escapeHtml(z.note)}</span>` : ''}</th>
               <td><span class="chip lv${lv}">${LEVEL_WORD[lv]} · ${lv}</span></td>
               ${r.map((n) => `<td class="num">${n}</td>`).join('')}
-              <td><button type="button" class="btn btn-quiet btn-small" data-go="${z.id}" ${z.id === profile.from ? 'disabled' : ''} aria-label="Route to ${escapeHtml(z.name)}">Go here</button></td>
+              <td><button type="button" class="btn btn-quiet btn-small" data-go="${z.id}" ${z.id === profile.from ? 'disabled' : ''}>Go here<span class="visually-hidden">: ${escapeHtml(z.name)}</span></button></td>
             </tr>`;
           })
           .join('')}
@@ -585,6 +585,10 @@ async function boot() {
   });
   $('#speak').addEventListener('click', speak);
   window.addEventListener('beforeprint', () => renderTable());
+  // Pasting a different share link into the address bar loads that map.
+  window.addEventListener('hashchange', () => {
+    if (mapCodeFromHash(location.hash)) location.reload();
+  });
   update({ bloom: true });
 }
 
