@@ -74,7 +74,7 @@ npm run preview    # serve dist/ on http://localhost:4311
 
 - One floor per map. Stairs and lifts between floors are not modelled.
 - Ratings are what the organiser enters. The app does not measure sound or light.
-- Very large maps make long share links. The sample venue (40 × 26 cells) fits in a link of about 1,500 characters.
+- Very large maps make long share links. The sample venue (40 × 26 cells) with one extra zone fits in a link of about 1,250 characters.
 - "Read aloud" uses the browser's built-in speech, so the voice depends on the device. It was not part of the automated tests.
 
 ## Licence
