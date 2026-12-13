@@ -1,0 +1,21 @@
+{
+  "name": "stillpath",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4310 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4311 --strictPort",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/opendyslexic": "^5.3.1"
+  }
+}

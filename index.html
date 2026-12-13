@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stillpath - calmer routes through busy buildings</title>
+    <meta name="description" content="Stillpath turns a venue floor plan into a personal sensory map and finds the calmest route, not just the shortest. Free, no account, nothing leaves your device." />
+    <meta name="theme-color" content="#F4F0E6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#map-heading">Skip to the map</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Stillpath home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M6 25 V15 a5 5 0 0 1 5-5 h10 a5 5 0 0 0 5-5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="6" cy="25" r="3.6" fill="var(--paper)" stroke="currentColor" stroke-width="2.4" />
+          <circle cx="26" cy="5" r="3.6" fill="currentColor" />
+        </svg>
+        <span>Stillpath</span>
+      </a>
+      <div class="modes" role="group" aria-label="What do you want to do?">
+        <button type="button" class="mode" id="mode-plan" aria-pressed="true">Plan a route</button>
+        <button type="button" class="mode" id="mode-edit" aria-pressed="false">Edit map</button>
+      </div>
+      <button type="button" class="btn btn-quiet comfort-toggle" id="comfort-btn" popovertarget="comfort" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2.2" /><circle cx="10" cy="17" r="2.2" /></svg>
+        <span>Comfort settings</span>
+      </button>
+    </header>
+
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <main class="layout" id="main">
+      <aside class="panel" id="plan-panel" aria-label="Route planner">
+        <section class="block" aria-labelledby="sens-heading">
+          <h2 id="sens-heading">How much does each bother you?</h2>
+          <p class="hint">Your answers shape the map and the route. They stay on this device.</p>
+          <div class="sliders" id="sliders"></div>
+        </section>
+
+        <section class="block" aria-labelledby="time-heading">
+          <h2 id="time-heading">When are you going?</h2>
+          <div class="seg" role="radiogroup" aria-labelledby="time-heading" id="times"></div>
+        </section>
+
+        <section class="block" aria-labelledby="where-heading">
+          <h2 id="where-heading">Where to?</h2>
+          <div class="where">
+            <label class="field">
+              <span class="field-label">From</span>
+              <select id="from"></select>
+            </label>
+            <button type="button" class="btn btn-icon" id="swap" aria-label="Swap start and destination" title="Swap">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" /></svg>
+            </button>
+            <label class="field">
+              <span class="field-label">To</span>
+              <select id="to"></select>
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="quiet-btn" aria-keyshortcuts="Q">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" /><path d="M5 19l7-7" /></svg>
+            <span>Nearest quiet space</span>
+            <kbd>Q</kbd>
+          </button>
+        </section>
+
+        <section class="block result" aria-labelledby="result-heading" id="result">
+          <h2 id="result-heading" class="visually-hidden">Route comparison</h2>
+          <div id="compare"></div>
+        </section>
+
+        <section class="block" aria-labelledby="steps-heading">
+          <div class="block-head">
+            <h2 id="steps-heading">Step by step</h2>
+            <button type="button" class="btn btn-quiet btn-small" id="speak" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /></svg>
+              <span>Read aloud</span>
+            </button>
+          </div>
+          <ol class="steps" id="steps"></ol>
+        </section>
+
+        <p class="privacy">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          No account. Nothing you set here leaves this device.
+        </p>
+      </aside>
+
+      <aside class="panel" id="edit-panel" aria-label="Map editor" hidden></aside>
+
+      <section class="stage" aria-labelledby="map-heading">
+        <div class="stage-head">
+          <div class="venue-title">
+            <h1 id="map-heading" tabindex="-1">Maple Hall College, ground floor</h1>
+            <span class="tag" id="sample-tag">Sample venue, illustrative ratings</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="View">
+            <button type="button" role="tab" id="tab-map" aria-selected="true" aria-controls="view-map">Map</button>
+            <button type="button" role="tab" id="tab-table" aria-selected="false" aria-controls="view-table" tabindex="-1">Zone table</button>
+          </div>
+        </div>
+
+        <div id="view-map" role="tabpanel" aria-labelledby="tab-map" class="view">
+          <div class="map-scroll">
+            <div class="map-wrap" id="map-wrap"></div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div id="view-table" role="tabpanel" aria-labelledby="tab-table" class="view" hidden>
+          <div class="table-wrap" id="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="comfort" popover class="sheet" role="dialog" aria-labelledby="comfort-heading"></div>
+    <div id="live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
