@@ -508,15 +508,15 @@ input[type='range']:focus-visible {
 /* ---------- Segmented radios ---------- */
 
 .seg {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6em), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--s1);
   padding: 3px;
   background: var(--paper-3);
   border-radius: calc(var(--r-ctl) + 3px);
 }
-.seg-wrap {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6em), 1fr));
+.seg-item {
+  flex: 1 1 auto;
 }
 .seg-item {
   position: relative;
@@ -1408,7 +1408,7 @@ caption {
   display: flex;
 }
 .sheet::backdrop {
-  background: rgb(30 34 48 / 0.28);
+  background: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion='off']) .sheet:popover-open {
