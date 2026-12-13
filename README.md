@@ -15,7 +15,7 @@ Stillpath is a sensory map with a route finder. You say how much each sense both
 - **Every map fact is also text.** Step-by-step directions with the load of each step, a sortable zone table, and a short summary that screen readers announce when the route changes.
 - **Comfort settings change the app itself.** Text size, Atkinson Hyperlegible Next or OpenDyslexic or your system font, wider spacing, softer colours or high contrast, and motion off / on / follow the device.
 - **Make a map of your own venue.** A built-in editor: paint zones on a grid, name them, rate each sense for each time of day, mark quiet spaces.
-- **Share as one link.** The whole map is compressed into the link itself. No account, no server, nothing is uploaded. Opening the link shows the map and says where it came from.
+- **Share as one link.** The whole map is compressed into the link itself. No account, and nothing is uploaded: the map data travels in the link, not through a server. Opening the link shows the map and says where it came from.
 
 The bundled venue, "Maple Hall College, ground floor", is **fictional**. Its ratings are illustrative, not measurements, and the app labels it "Sample venue, illustrative ratings".
 

@@ -508,7 +508,7 @@ async function boot() {
     }
   }
   if (loadedShared) {
-    showBanner(`Opened a shared map: <strong>${escapeHtml(venue.name)}</strong>. It came inside the link; nothing was downloaded from a server.`);
+    showBanner(`Opened a shared map: <strong>${escapeHtml(venue.name)}</strong>. The map came inside the link; no map data was fetched from a server.`);
     history.replaceState(null, '', location.pathname);
     try {
       localStorage.setItem(VENUE_KEY, JSON.stringify(venue));
