@@ -402,7 +402,8 @@ function renderLegend() {
       <span><span class="key-line short" aria-hidden="true"></span>Shortest</span>
       <span><svg class="icon leaf" viewBox="-7 -7 14 14" aria-hidden="true"><path d="M-5 5c0-6 4-10 10-10-1 6-4 10-10 10Z M-5 5l5-5"/></svg>Quiet space</span>
     </span>
-    <span class="legend-hint">Click a zone to go there. Shift-click to start there.</span>`;
+    <span class="legend-hint">Click a zone to go there. Shift-click to start there.</span>
+    <span class="legend-hint-touch">Tap a zone to go there. Swipe the map sideways to see the whole floor.</span>`;
 }
 
 function update(opts: { bloom?: boolean; announce?: boolean } = {}) {
@@ -418,7 +419,20 @@ function update(opts: { bloom?: boolean; announce?: boolean } = {}) {
   }
   if (opts.announce) announceRoute();
   if (!editing && calm) keepRouteInView();
+  markMapEdges();
 }
+
+/** On narrow screens the map scrolls sideways: fade the edge that has more map behind it. */
+function markMapEdges() {
+  const sc = document.querySelector<HTMLElement>('.map-scroll');
+  if (!sc) return;
+  const scrolls = sc.scrollWidth > sc.clientWidth + 4;
+  sc.toggleAttribute('data-scrolls', scrolls);
+  sc.toggleAttribute('data-more-left', scrolls && sc.scrollLeft > 4);
+  sc.toggleAttribute('data-more-right', scrolls && sc.scrollLeft < sc.scrollWidth - sc.clientWidth - 4);
+}
+document.querySelector('.map-scroll')?.addEventListener('scroll', markMapEdges, { passive: true });
+window.addEventListener('resize', markMapEdges);
 
 /** On narrow screens the map scrolls sideways: keep the route in view. */
 function keepRouteInView() {

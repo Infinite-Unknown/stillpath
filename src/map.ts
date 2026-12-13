@@ -339,8 +339,22 @@ export class FloorMap {
       let lx = g.cx;
       if (boxH <= 2 && boxW >= 20 * S) lx = g.minX + (g.maxX - g.minX + 1) * 0.22;
       else if (boxH <= 3 && boxW >= 8 * S) lx = g.cx + 3.2;
-      const lg = el('g', { class: 'label', transform: `translate(${lx * S} ${g.cy * S})` });
-      const name = boxW < 130 ? z.short ?? z.name : z.name;
+      // Narrow, tall zones (a passage one or two cells wide) label along their length so the text stays inside.
+      const xs = g.cells.map((c) => c[0]);
+      const ys = g.cells.map((c) => c[1]);
+      const fullW = Math.max(...xs) - Math.min(...xs) + 1;
+      const fullH = Math.max(...ys) - Math.min(...ys) + 1;
+      const vertical = fullW <= 2 && fullH >= 4 * fullW;
+      let ly = g.cy;
+      if (vertical) {
+        lx = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
+        ly = (Math.min(...ys) + Math.max(...ys) + 1) / 2;
+      }
+      const lg = el('g', {
+        class: 'label',
+        transform: `translate(${lx * S} ${ly * S})${vertical ? ' rotate(-90)' : ''}`,
+      });
+      const name = vertical ? z.name : boxW < 130 ? z.short ?? z.name : z.name;
       const t = el('text', { class: 'zname', y: -4, 'text-anchor': 'middle' });
       t.textContent = name;
       const lv = el('text', { class: 'zlevel', y: 13, 'text-anchor': 'middle', 'data-zone': z.id });
