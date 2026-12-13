@@ -150,10 +150,13 @@ export function zoneGeometry(v: Venue): Map<string, ZoneGeom> {
     }
     const cx = sx / base.length + 0.5;
     const cy = sy / base.length + 0.5;
+    // Routes end a little below the label in rooms tall enough, so the marker never covers the name.
+    const tall = maxY - minY >= 4;
+    const ay = tall ? cy + 2 : cy;
     let best = base[0];
     let bd = Infinity;
     for (const c of base) {
-      const d = (c[0] + 0.5 - cx) ** 2 + (c[1] + 0.5 - cy) ** 2;
+      const d = (c[0] + 0.5 - cx) ** 2 + (c[1] + 0.5 - ay) ** 2;
       if (d < bd) {
         bd = d;
         best = c;

@@ -258,7 +258,7 @@ function renderCompare() {
       <dl class="cmp-figs">
         <div><dt>Distance</dt><dd>${Math.round(r.metres)} m</dd></div>
         <div><dt>Walk</dt><dd>${fmtTime(r.seconds)}</dd></div>
-        <div><dt>Strongest zone</dt><dd>${LEVEL_WORD[r.peak]}</dd></div>
+        <div><dt>In high load</dt><dd>${r.highMetres} m</dd></div>
       </dl>
       <div class="bar" role="img" aria-label="Sensory load ${Math.round((r.load / max) * 100)} percent of the larger route"><span style="--w:${(r.load / max) * 100}%"></span></div>
     </div>`;
@@ -365,6 +365,32 @@ function renderTable() {
     </table>`;
 }
 
+function renderDest() {
+  const host = $('#dest');
+  const z = zoneById(venue, profile.to);
+  if (!z || editing) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  const r = z.ratings[profile.time];
+  const lv = level(exposure(z, profile.time, profile.weights));
+  host.innerHTML = `
+    <div class="dest-head">
+      <h2>${escapeHtml(z.name)}</h2>
+      <span class="chip lv${lv}"><span class="visually-hidden">Sensory load for you: </span>${LEVEL_WORD[lv]} · ${lv}</span>
+      ${z.retreat ? '<span class="tag tag-quiet">Quiet space</span>' : ''}
+    </div>
+    <p class="hint">${z.note ? escapeHtml(z.note) + ' ' : ''}Ratings at ${TIME_LABEL[profile.time].toLowerCase()}, from 0 to 4.</p>
+    <ul class="meters">
+      ${SENSES.map(
+        (s, i) => `<li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${SENSE_ICON[s]}</svg><span class="meter-name">${SENSE_LABEL[s]}</span>
+        <span class="meter" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<span class="${n <= r[i] ? 'on' : ''}"></span>`).join('')}</span>
+        <span class="meter-num">${r[i]}<span class="visually-hidden"> of 4</span></span></li>`,
+      ).join('')}
+    </ul>`;
+}
+
 function renderLegend() {
   $('#legend').innerHTML = `
     <span class="legend-title">Sensory load for you</span>
@@ -387,9 +413,21 @@ function update(opts: { bloom?: boolean; announce?: boolean } = {}) {
   if (!editing) {
     renderCompare();
     renderSteps();
+    renderDest();
     if (!$('#view-table').hidden) renderTable();
   }
   if (opts.announce) announceRoute();
+  if (!editing && calm) keepRouteInView();
+}
+
+/** On narrow screens the map scrolls sideways: keep the route in view. */
+function keepRouteInView() {
+  const sc = document.querySelector<HTMLElement>('.map-scroll');
+  if (!sc || sc.scrollWidth <= sc.clientWidth + 4 || !calm) return;
+  const W = venue.rows[0].length;
+  const xs = calm.cells.map((c) => c[0]);
+  const mid = (Math.min(...xs) + Math.max(...xs) + 1) / 2 / W;
+  sc.scrollLeft = mid * sc.scrollWidth - sc.clientWidth / 2;
 }
 
 /* ---------- Wiring ---------- */
@@ -402,6 +440,7 @@ function setMode(edit: boolean) {
   $('#edit-panel').hidden = !edit;
   document.body.classList.toggle('is-editing', edit);
   if (edit) {
+    $('#dest').hidden = true;
     selectTab('map');
     editor.render();
   }

@@ -72,6 +72,19 @@ function cellsPath(cells: [number, number][]): string {
   return d;
 }
 
+/** Outline of a set of cells: only the edges that face another zone or a wall. */
+function edgePath(cells: [number, number][]): string {
+  const set = new Set(cells.map(([x, y]) => `${x},${y}`));
+  let d = '';
+  for (const [x, y] of cells) {
+    if (!set.has(`${x},${y - 1}`)) d += `M${x * S} ${y * S}h${S}`;
+    if (!set.has(`${x},${y + 1}`)) d += `M${x * S} ${(y + 1) * S}h${S}`;
+    if (!set.has(`${x - 1},${y}`)) d += `M${x * S} ${y * S}v${S}`;
+    if (!set.has(`${x + 1},${y}`)) d += `M${(x + 1) * S} ${y * S}v${S}`;
+  }
+  return d;
+}
+
 /** Route polyline through cell centres, keeping only corners. */
 function routePoints(cells: [number, number][]): string {
   const pts: [number, number][] = [];
@@ -92,6 +105,7 @@ export class FloorMap {
   private heat: SVGGElement;
   private dots: SVGGElement;
   private walls: SVGPathElement;
+  private outlines: SVGPathElement;
   private grid: SVGPathElement;
   private labels: SVGGElement;
   private routes: SVGGElement;
@@ -130,12 +144,13 @@ export class FloorMap {
     heatWrap.append(this.heat, this.dots);
     this.walls = el('path', { class: 'walls', 'aria-hidden': 'true' });
     this.grid = el('path', { class: 'grid', 'aria-hidden': 'true' });
+    this.outlines = el('path', { class: 'outline', 'aria-hidden': 'true', 'stroke-linecap': 'square' });
     this.routes = el('g', { class: 'routes', 'aria-hidden': 'true' });
     this.labels = el('g', { class: 'labels', 'aria-hidden': 'true' });
     this.marks = el('g', { class: 'marks', 'aria-hidden': 'true' });
     this.focusRing = el('path', { class: 'focus-ring', 'aria-hidden': 'true' });
     this.cursorRect = el('rect', { class: 'cursor', width: S, height: S, 'aria-hidden': 'true' });
-    this.svg.append(heatWrap, this.grid, this.walls, this.routes, this.labels, this.marks, this.focusRing, this.cursorRect);
+    this.svg.append(heatWrap, this.walls, this.grid, this.outlines, this.routes, this.labels, this.marks, this.focusRing, this.cursorRect);
     host.append(this.svg);
 
     this.svg.addEventListener('keydown', (e) => this.onKey(e));
@@ -301,6 +316,7 @@ export class FloorMap {
     }
     this.grid.setAttribute('d', gridLines.join(''));
     this.walls.setAttribute('d', cellsPath(wallCells));
+    this.outlines.setAttribute('d', edgePath(wallCells));
     // Outside cells in the editor get a faint hatch so they read as "not part of the building".
     for (const z of v.zones) {
       const g = this.geom.get(z.id);
@@ -317,8 +333,13 @@ export class FloorMap {
       this.zoneEls.set(z.id, p);
       this.dots.append(el('path', { d, class: 'zone-dots', 'data-zone': z.id }));
       // Label
-      const lg = el('g', { class: 'label', transform: `translate(${g.cx * S} ${g.cy * S})` });
       const boxW = (g.maxX - g.minX + 1) * S;
+      const boxH = g.maxY - g.minY + 1;
+      // Keep labels clear of the route endpoints: corridors label at their left third, short wide rooms shift right.
+      let lx = g.cx;
+      if (boxH <= 2 && boxW >= 20 * S) lx = g.minX + (g.maxX - g.minX + 1) * 0.22;
+      else if (boxH <= 3 && boxW >= 8 * S) lx = g.cx + 3.2;
+      const lg = el('g', { class: 'label', transform: `translate(${lx * S} ${g.cy * S})` });
       const name = boxW < 130 ? z.short ?? z.name : z.name;
       const t = el('text', { class: 'zname', y: -4, 'text-anchor': 'middle' });
       t.textContent = name;
@@ -435,7 +456,7 @@ export class FloorMap {
     const t0 = performance.now();
     const dur = 620;
     const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / dur);
+      const t = Math.max(0, Math.min(1, (now - t0) / dur));
       c.setAttribute('r', String(maxR * easeOut(t)));
       if (t < 1) this.bloomRaf = requestAnimationFrame(step);
       else c.setAttribute('r', '99999');

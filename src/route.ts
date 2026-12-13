@@ -27,6 +27,8 @@ export interface Route {
   load: number;
   /** highest zone level passed through (0-4) */
   peak: number;
+  /** metres spent in zones at level 3 or 4 */
+  highMetres: number;
   zones: string[]; // zone ids in order, consecutive duplicates removed
 }
 
@@ -180,6 +182,7 @@ export function describe(
 ): Route {
   let load = 0;
   let peak = 0;
+  let highCells = 0;
   const zones: string[] = [];
   cells.forEach(([x, y], i) => {
     const id = cellAt(v, x, y);
@@ -187,11 +190,12 @@ export function describe(
     const e = exposure(z, t, w);
     if (i > 0) load += e * e;
     peak = Math.max(peak, level(e));
+    if (i > 0 && level(e) >= 3) highCells++;
     if (zones[zones.length - 1] !== id) zones.push(id);
   });
   const steps = cells.length - 1;
   const metres = steps * v.cell;
-  return { mode, cells, steps, metres, seconds: metres / WALK_SPEED, load, peak, zones };
+  return { mode, cells, steps, metres, seconds: metres / WALK_SPEED, load, peak, highMetres: Math.round(highCells * v.cell), zones };
 }
 
 /** The retreat zone with the lowest calm-route cost from a zone. */
@@ -213,7 +217,7 @@ export function nearestQuiet(
     const gz = geom.get(z.id);
     if (!gz) continue;
     // Cost to arrive plus a little for how calm it is inside.
-    const d = dist[gz.anchor[1] * W + gz.anchor[0]] + 10 * exposure(z, t, w);
+    const d = dist[gz.anchor[1] * W + gz.anchor[0]] + 30 * exposure(z, t, w);
     if (d < bd) {
       bd = d;
       best = z.id;
@@ -235,55 +239,48 @@ function dirIndex(dx: number, dy: number) {
   return DIRS.findIndex(([a, b]) => a === dx && b === dy);
 }
 
-/** Turn a cell path into plain-language steps: one per zone or turn. */
+/** Turn a cell path into plain-language steps: one per zone passed through. */
 export function routeSteps(v: Venue, r: Route, t: TimeOfDay, w: Weights): Step[] {
   const cells = r.cells;
   if (cells.length < 2) return [];
-  type Seg = { zone: string; dir: number; n: number };
-  const segs: Seg[] = [];
+  type Group = { zone: string; dirs: number[] };
+  const groups: Group[] = [];
   for (let i = 1; i < cells.length; i++) {
     const [x0, y0] = cells[i - 1];
     const [x1, y1] = cells[i];
     const dir = dirIndex(x1 - x0, y1 - y0);
     const zone = cellAt(v, x1, y1);
-    const last = segs[segs.length - 1];
-    if (last && last.dir === dir && last.zone === zone) last.n++;
-    else segs.push({ zone, dir, n: 1 });
-  }
-  // Merge very short segments (doorways) into the next one.
-  const merged: Seg[] = [];
-  for (const s of segs) {
-    const last = merged[merged.length - 1];
-    if (last && last.zone === s.zone && last.dir === s.dir) last.n += s.n;
-    else merged.push({ ...s });
+    const last = groups[groups.length - 1];
+    if (last && last.zone === zone) last.dirs.push(dir);
+    else groups.push({ zone, dirs: [dir] });
   }
   const startZone = zoneById(v, cellAt(v, cells[0][0], cells[0][1]))!;
-  const endZone = zoneById(v, cellAt(v, cells[cells.length - 1][0], cells[cells.length - 1][1]))!;
-  const out: Step[] = [];
   const lv = (z: Zone) => level(exposure(z, t, w));
-  out.push({
-    text: `Start in ${startZone.name}. Head ${HEADING[merged[0].dir]}.`,
-    zone: startZone.id,
-    metres: 0,
-    level: lv(startZone),
-  });
-  let prevDir = merged[0].dir;
-  let prevZone = startZone.id;
-  for (const s of merged) {
-    const z = zoneById(v, s.zone)!;
-    const m = Math.round(s.n * v.cell);
-    const turn = s.dir === prevDir ? '' : (s.dir - prevDir + 4) % 4 === 1 ? 'Turn right' : (s.dir - prevDir + 4) % 4 === 3 ? 'Turn left' : 'Turn around';
-    const verb = s.zone !== prevZone ? (turn ? `${turn} into` : 'Go into') : turn ? `${turn} along` : 'Continue along';
-    if (s.zone === endZone.id && s === merged[merged.length - 1]) {
-      out.push({ text: `${turn ? turn + ' and' : 'Go'} into ${z.name}. You have arrived.`, zone: z.id, metres: m, level: lv(z) });
-    } else if (m >= 2 || s.zone !== prevZone) {
-      out.push({ text: `${verb} ${z.name}, ${m} m.`, zone: z.id, metres: m, level: lv(z) });
+  const turnWord = (from: number, to: number) => {
+    const d = (to - from + 4) % 4;
+    return d === 0 ? '' : d === 1 ? 'Turn right' : d === 3 ? 'Turn left' : 'Turn around';
+  };
+  const out: Step[] = [
+    { text: `Start in ${startZone.name}. Head ${HEADING[groups[0].dirs[0]]}.`, zone: startZone.id, metres: 0, level: lv(startZone) },
+  ];
+  let heading = groups[0].dirs[0];
+  groups.forEach((g, gi) => {
+    const z = zoneById(v, g.zone)!;
+    const m = Math.round(g.dirs.length * v.cell);
+    const turn = turnWord(heading, g.dirs[0]);
+    heading = g.dirs[g.dirs.length - 1];
+    if (g.zone === startZone.id && gi === 0) return;
+    const isLast = gi === groups.length - 1;
+    let text: string;
+    if (isLast) text = `${turn ? `${turn} and enter` : 'Enter'} ${z.name}. You have arrived.`;
+    else if (g.dirs.length <= 3 && g.dirs.every((d) => d === g.dirs[0])) text = `${turn ? `${turn} and cross` : 'Cross'} ${z.name}.`;
+    else {
+      const bends = g.dirs.some((d, i) => i > 0 && d !== g.dirs[i - 1]);
+      text = `${turn ? `${turn} into` : 'Go straight into'} ${z.name}${bends ? ' and follow it' : ''}, ${m} m.`;
     }
-    prevDir = s.dir;
-    prevZone = s.zone;
-  }
-  // Collapse consecutive steps in the same zone when the earlier one is tiny.
-  return out.filter((s, i) => !(i > 0 && i < out.length - 1 && s.metres < 2 && out[i + 1].zone === s.zone));
+    out.push({ text, zone: z.id, metres: m, level: lv(z) });
+  });
+  return out;
 }
 
 export interface Comparison {
