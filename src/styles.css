@@ -1,26 +1,26 @@
 /* Stillpath - a riso-printed floor plan. Paper ground, two spot inks: Federal Blue for the route, brick for sensory load. */
 
 :root {
-  --paper: #f4f0e6;
-  --paper-2: #ece6d8;
-  --paper-3: #e2dacb;
+  --paper: #eef0ec;
+  --paper-2: #e4e8e2;
+  --paper-3: #d8ddd5;
   --ink: #1e2230;
   --ink-2: #4a4f5e;
-  --ink-3: #6a6e7a;
-  --rule: #cfc6b4;
-  --rule-strong: #a99f8b;
+  --ink-3: #565a66;
+  --rule: #c3c9bf;
+  --rule-strong: #8f978b;
   --blue: #2a4ba0;
   --blue-ink: #1f3b85;
   --blue-wash: #dce3f3;
   --on-blue: #ffffff;
-  --heat-0: #f7f4ec;
+  --heat-0: #f4f5f1;
   --heat-1: #f4dfcb;
   --heat-2: #edc0a0;
   --heat-3: #e19a78;
   --heat-4: #cf7356;
   --dot: #9c3a22;
-  --wall: #d3c8b2;
-  --wall-edge: #8f8572;
+  --wall: #cdd2c8;
+  --wall-edge: #7f877c;
   --route-short: #4a4f5e;
   --warn-ink: #8a5000;
   --warn-bg: #f6e7c8;
@@ -393,10 +393,7 @@ kbd {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--rule-strong) transparent;
-  background: var(--paper-2);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-panel);
-  padding: var(--s5);
+  padding: var(--s2) var(--s4) var(--s5) var(--s1);
   display: flex;
   flex-direction: column;
   gap: var(--s5);
@@ -446,7 +443,7 @@ kbd {
 .slider-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   column-gap: var(--s2);
 }
@@ -512,7 +509,7 @@ input[type='range']:focus-visible {
 
 .seg {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.4em), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6em), 1fr));
   gap: var(--s1);
   padding: 3px;
   background: var(--paper-3);
@@ -748,11 +745,14 @@ input[type='text']:hover {
 .key-line {
   display: inline-block;
   width: 26px;
-  height: 0;
-  border-top: 5px solid var(--blue);
+  height: 5px;
+  background: var(--blue);
   border-radius: 3px;
 }
 .key-line.short {
+  height: 0;
+  border-radius: 0;
+  background: none;
   border-top: 3px dashed var(--route-short);
 }
 
@@ -1353,7 +1353,8 @@ caption {
   background: var(--wall);
 }
 .sw-outside {
-  background: repeating-linear-gradient(45deg, var(--paper) 0 3px, var(--rule) 3px 5px);
+  background: var(--paper);
+  border: 1.5px dashed var(--ink-3);
 }
 .sw-zone {
   background: var(--heat-1);

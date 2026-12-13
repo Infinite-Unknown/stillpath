@@ -83,7 +83,7 @@ export function applyComfort(c: Comfort) {
   d.dataset.colour = c.colour;
   d.style.setProperty('--text-scale', String(Number(c.size) / 100));
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', c.colour === 'contrast' ? '#FFFFFF' : '#F4F0E6');
+  meta?.setAttribute('content', c.colour === 'contrast' ? '#FFFFFF' : '#EEF0EC');
 }
 
 export function mountComfort(host: HTMLElement, onChange: (c: Comfort) => void) {
