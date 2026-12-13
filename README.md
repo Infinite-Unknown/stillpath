@@ -59,6 +59,8 @@ npm run dev        # http://localhost:4310
 npm test           # unit tests (route search, comparison, quiet space, share links)
 npm run build      # static site in dist/
 npm run preview    # serve dist/ on http://localhost:4311
+npm run check:flows  # 14 browser checks against the preview (needs Playwright's Chromium: npx playwright install chromium)
+npm run check:a11y   # axe-core audit in six states against the preview
 ```
 
 `dist/` is a plain static folder: it can be hosted on any static host.
@@ -66,7 +68,7 @@ npm run preview    # serve dist/ on http://localhost:4311
 ## Tech
 
 - TypeScript, Vite, no UI framework. The map is SVG drawn from the grid.
-- Vitest for the unit tests.
+- Vitest for the unit tests; Playwright and axe-core for the browser and accessibility checks in `scripts/`.
 - Fonts: Atkinson Hyperlegible Next and OpenDyslexic, self-hosted through Fontsource, both under the SIL Open Font License 1.1.
 - Browser APIs: `CompressionStream` / `DecompressionStream`, Popover, Web Animations, `speechSynthesis` for "Read aloud", Clipboard.
 

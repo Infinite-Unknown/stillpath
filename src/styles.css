@@ -32,9 +32,9 @@
   --fs-xs: calc(0.8125rem * var(--text-scale));
   --fs-sm: calc(0.9375rem * var(--text-scale));
   --fs-md: calc(1.0625rem * var(--text-scale));
-  --fs-lg: calc(1.25rem * var(--text-scale));
-  --fs-xl: calc(1.5rem * var(--text-scale));
-  --fs-2xl: calc(1.8125rem * var(--text-scale));
+  --fs-lg: calc(1.375rem * var(--text-scale));
+  --fs-xl: calc(1.75rem * var(--text-scale));
+  --fs-2xl: calc(2.25rem * var(--text-scale));
 
   --s1: 4px;
   --s2: 8px;
@@ -154,7 +154,7 @@ h1 {
 }
 
 h2 {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
@@ -684,6 +684,7 @@ select {
 }
 .headline .pct {
   font-size: var(--fs-2xl);
+  line-height: 1;
   color: var(--blue);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -865,7 +866,7 @@ select {
 .venue-title {
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: var(--s2);
 }
 .venue-title h1:focus {
   outline: none;
@@ -1118,9 +1119,6 @@ select {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2);
-}
-.dest-head h2 {
-  font-size: var(--fs-lg);
 }
 .dest .hint {
   grid-column: 1;
@@ -1474,9 +1472,6 @@ caption {
   align-items: center;
   justify-content: space-between;
 }
-.sheet-head h2 {
-  font-size: var(--fs-lg);
-}
 .comfort-form {
   display: flex;
   flex-direction: column;
@@ -1647,5 +1642,17 @@ caption {
   }
   .map-scroll {
     mask-image: none !important;
+  }
+}
+
+/* Phones at the largest text sizes: headings stop growing at a share of the
+   screen width so the page title does not stack word by word. No effect at
+   the default size; the 1.25x steps between body, h2 and h1 hold. */
+@media (max-width: 560px) {
+  h1 {
+    font-size: min(var(--fs-xl), 10vw);
+  }
+  h2 {
+    font-size: min(var(--fs-lg), 8vw);
   }
 }
