@@ -44,16 +44,6 @@ const GROUPS: { key: keyof Comfort; label: string; hint: string; options: Opt<ke
     ],
   },
   {
-    key: 'motion',
-    label: 'Motion',
-    hint: 'Animations on the map and buttons.',
-    options: [
-      { value: 'system', label: 'Follow device' },
-      { value: 'off', label: 'Off' },
-      { value: 'on', label: 'On' },
-    ],
-  },
-  {
     key: 'colour',
     label: 'Colour',
     hint: 'Softer colours, or stronger contrast. Patterns always show the load.',
@@ -61,6 +51,16 @@ const GROUPS: { key: keyof Comfort; label: string; hint: string; options: Opt<ke
       { value: 'standard', label: 'Standard' },
       { value: 'soft', label: 'Soft' },
       { value: 'contrast', label: 'High contrast' },
+    ],
+  },
+  {
+    key: 'motion',
+    label: 'Motion',
+    hint: 'Animations on the map and buttons.',
+    options: [
+      { value: 'system', label: 'Follow device' },
+      { value: 'off', label: 'Off' },
+      { value: 'on', label: 'On' },
     ],
   },
 ];
