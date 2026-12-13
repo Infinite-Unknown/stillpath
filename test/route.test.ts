@@ -47,6 +47,15 @@ describe('routing on the sample venue', () => {
     expect(cmp.avoided.map((a) => a.zone.id)).toContain('C');
   });
 
+  it('changes the route with the time of day', () => {
+    const w = { sound: 4, light: 2, crowd: 4, smell: 2 };
+    const midday = findRoute(v, 'E', 'L', 'midday', w, 'calmest')!;
+    const afternoon = findRoute(v, 'E', 'L', 'afternoon', w, 'calmest')!;
+    expect(midday.zones).toContain('P');
+    expect(afternoon.zones).not.toContain('P');
+    expect(afternoon.zones).toContain('O');
+  });
+
   it('uses the shortest route when nothing matters', () => {
     const w = { sound: 0, light: 0, crowd: 0, smell: 0 };
     const short = findRoute(v, 'E', 'L', 'midday', w, 'shortest')!;
