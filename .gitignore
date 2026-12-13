@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+.tmp/
+.DS_Store
+# internal notes
+BRIEF.md
+BUILD_LOG.md
+SUBMISSION.md
+SUBMIT_CHECKLIST.md
+POLISH.md
+PROJECT_STORY.md
+PITCH_NOTES.md
+STORYBOARD.md
+JURY.md
+COMPETITORS.md
+DESIGN.md
+PASTE_PACK.md
+assets/storyboard/
+assets/review/
+assets/MUSIC_LICENSE.md
+video/
