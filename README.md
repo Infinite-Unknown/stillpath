@@ -35,7 +35,7 @@ Built for the people it is about, and for anyone using a keyboard or a screen re
 - The map works without a mouse: `Tab` to the map, arrow keys move between zones, `Enter` sets the destination, `S` sets the start, `Q` finds the nearest quiet space. A focus ring follows the outline of the zone.
 - Load is never shown by colour alone: each level has its own dot pattern, and every zone label says its level in words ("Medium · 2").
 - The route is also a numbered list of steps, the zones are also a table, and an `aria-live` region announces the new route in one sentence.
-- Text size up to 150%, a dyslexia-friendly font, wider letter and line spacing, soft and high-contrast palettes, and a motion switch that also respects `prefers-reduced-motion`. Layouts were checked at the largest settings so nothing overlaps.
+- Text size up to 150%, a dyslexia-friendly font, wider letter and line spacing, soft and high-contrast palettes, and a motion switch that also respects `prefers-reduced-motion`. Layouts were checked by eye at the largest settings at 375 px and 1440 px.
 - A skip link, labelled controls, and plain language throughout.
 - Checked with axe-core (WCAG 2.0 / 2.1 / 2.2 A and AA rules plus best practices) in the plan view, zone table, editor, comfort sheet, and the soft and high-contrast palettes: 0 violations.
 
