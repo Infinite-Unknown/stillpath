@@ -256,7 +256,7 @@ export class FloorMap {
       this.focusRing.setAttribute('d', '');
       return;
     }
-    this.focusRing.setAttribute('d', cellsPath(g.cells));
+    this.focusRing.setAttribute('d', edgePath(g.cells));
   }
 
   render(s: MapState, opts: { bloom?: boolean } = {}) {

@@ -266,7 +266,7 @@ function renderCompare() {
   if (cmp.same) {
     headline = `<p class="headline"><strong>The shortest route is already the calmest.</strong></p>`;
   } else {
-    const extra = cmp.extraMetres > 0 ? `${cmp.extraMetres} m longer, about ${fmtTime(cmp.extraSeconds)} more` : 'no longer';
+    const extra = cmp.extraMetres > 0 ? `${cmp.extraMetres} m longer, about ${fmtTime(cmp.extraSeconds)} more` : 'same distance';
     headline = `<p class="headline"><strong class="pct" data-pct="${cmp.calmerPct}">${cmp.calmerPct}%</strong> <span>less sensory load,</span> <span class="extra">${extra}.</span></p>`;
   }
   const why = cmp.avoided.length
