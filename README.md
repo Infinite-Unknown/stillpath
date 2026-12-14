@@ -4,6 +4,8 @@
 
 Live: https://infinite-unknown.github.io/stillpath/
 
+Demo video: https://youtu.be/uhH1p2ZKw38
+
 ![Stillpath: a sensory map of a school floor with the calmest route drawn next to the shortest](assets/plan-calm-route.png)
 
 Noise, bright light, crowds and strong smells can overwhelm autistic and other sensory-sensitive people. A school, library or event hall is a different place at 9 am than at noon, and the shortest corridor is often the loudest one. Some venues publish a "sensory map" as a PDF, but it treats every visitor and every hour the same, and it cannot tell you which way to walk.
